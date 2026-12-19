@@ -1,0 +1,9 @@
+MEILIS lab journal: multi-sector filesystem read.
+01. The disk exposes fixed-size logical sectors through virtio-blk.
+02. The namespace contains a header, a directory and packed file data.
+03. The guest checks the header and the directory before showing names.
+04. Reading by name resolves an extent that must remain within capacity.
+05. A file spanning sectors is gathered in one bounded verification buffer.
+06. No file text reaches the console until every sector has been read.
+07. The byte count excludes the canonical zero padding of the last sector.
+08. This final line must still be returned by the named file read.

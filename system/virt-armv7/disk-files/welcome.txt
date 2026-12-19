@@ -1,0 +1,2 @@
+Welcome to the MEILIS virtual disk.
+This file was read by name through virtio-blk.
