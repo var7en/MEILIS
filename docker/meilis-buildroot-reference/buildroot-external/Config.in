@@ -1,0 +1,3 @@
+menu "MEILIS experiment packages"
+source "$BR2_EXTERNAL_MEILIS_PATH/package/meilis-boot-test/Config.in"
+endmenu
