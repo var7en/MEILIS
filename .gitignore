@@ -1,0 +1,4 @@
+/target/
+/screenshots/*.png
+/MEILIS.app/
+.DS_Store
