@@ -1,0 +1,5 @@
+config BR2_PACKAGE_MEILIS_BOOT_TEST
+	bool "MEILIS Linux boot test"
+	help
+	  A tiny userspace program used only by the isolated ARMv7 QEMU
+	  Linux boot experiment. It prints a marker and exits successfully.
