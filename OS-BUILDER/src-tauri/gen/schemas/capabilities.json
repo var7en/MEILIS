@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Least-privilege capability set for the local OS Builder window.","local":true,"windows":["main"],"permissions":["core:default"]}}
