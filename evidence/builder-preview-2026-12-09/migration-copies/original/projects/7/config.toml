@@ -1,0 +1,5 @@
+schema_version = 1
+project_id = 7
+name = "MEILIS · Простой"
+description = "Чёрно-белый экран. В папке «Сервис» находятся файлы и тесты."
+target_kind = "mobile"

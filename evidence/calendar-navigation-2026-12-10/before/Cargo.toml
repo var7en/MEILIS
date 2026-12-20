@@ -1,0 +1,15 @@
+[package]
+name = "meilis"
+version = "0.1.0"
+edition = "2021"
+description = "MEILIS desktop experience prototype"
+
+[dependencies]
+eframe = { version = "=0.31.1", default-features = false, features = ["default_fonts", "glow"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+opt-level = 3
