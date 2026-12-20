@@ -1,0 +1,7 @@
+# Plan · Reduced panel effects, U-08 bounded source-only
+
+1. Verify preceding importer manifest/readback, 300 source hashes and protected raw inventories; retain `before/` copies. Never modify earlier evidence or installed/profile/canonical ELF.
+2. Audit: U-07 guest custom_icons are build-time const pointers, safe import/storage absent; U-40 unfinished board persistence requires a new app-data contract; U-08 native solar has no place/time input provider. Do not invent persistence or claim these done.
+3. Implement an opt-in RAM-only opaque-panel rendering override, independent of configured effects/material/strength. Both shade and folders use existing glass() path. Preserve hit targets, shortcuts/groups/layout and HOME4/MEILUI01. Default remains prior rendering; disabling override restores configured effects. No power/latency guarantee.
+4. Test actual source rendering/action bodies with strict ASan/UBSan, framebuffer guards/unchanged config, state transitions and compiled assertion mutants; test existing guest suite in a disposable source copy, including 32 regression/persistence/reproducibility as practical. Headless QEMU only, test-owned processes and disks. No installed/GUI/device/download/production SQLite/commit/push.
+5. Update bounded docs/status and append logs only after results, finalize preservation/hash manifest and separate readback. U-08 remains IN_PROGRESS; U-07 not begun, U-40 persistence absent, all architecture/storage/authority/hardware gates and Mind-last preserved. No independent review obtained; failed child lookup is not review.
