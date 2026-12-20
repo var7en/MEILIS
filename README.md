@@ -45,3 +45,8 @@ I first imagined MEILIS when I was 13 or 14. I wanted devices to stay useful for
 Try a clean build, check keyboard accessibility or document a missing driver for an exact device revision. [Open an issue](https://github.com/var7en/MEILIS/issues/new) with your platform, commit, steps and first error. Send focused pull requests against **meilis-os**. Please redact personal paths and credentials.
 
 [Vision](docs/MEILIS_VISION.md) · [Roadmap](https://github.com/var7en/MEILIS/blob/meilis-os/docs/ROADMAP.md) · [Security](SECURITY.md) · [GPL-3.0-only](LICENSE) for original code unless otherwise stated · [Third-party terms](THIRD_PARTY_NOTICES.md)
+
+
+## Additional project archive
+
+A separate [MEILIS archive repository](https://github.com/var7en/MEILIS-private-archive) contains an encrypted development snapshot. Access may be restricted; the archive requires a separate recovery key. This public repository remains the primary source for open-source development.
