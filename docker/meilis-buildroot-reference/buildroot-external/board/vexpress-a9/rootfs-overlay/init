@@ -1,0 +1,40 @@
+#!/bin/sh
+
+fail() {
+	echo "MEILIS_DEVTMPFS_FAIL: $1"
+	exit 1
+}
+
+# /init runs before BusyBox init, so establish the dynamic device tree first.
+[ -d /dev ] || /bin/mkdir -p /dev || fail "cannot create /dev"
+
+if ! /bin/mount -t devtmpfs devtmpfs /dev; then
+	fail "mount -t devtmpfs devtmpfs /dev failed"
+fi
+
+[ -c /dev/null ] || fail "/dev/null is not a character device"
+if ! (printf x >/dev/null && exec 3</dev/null); then
+	fail "/dev/null could not be opened for read/write"
+fi
+
+[ -c /dev/console ] || fail "/dev/console is not a character device"
+if ! (exec 0</dev/console 1>/dev/console 2>/dev/console) 2>/dev/null; then
+	fail "/dev/console could not be opened"
+fi
+
+[ -c /dev/ttyAMA0 ] || fail "/dev/ttyAMA0 is not a character device"
+if ! (exec 3<>/dev/ttyAMA0) 2>/dev/null; then
+	fail "/dev/ttyAMA0 could not be opened"
+fi
+
+# Switch the pre-init shell's standard descriptors to the mounted console,
+# as Buildroot's stock initramfs pre-init does.
+exec 0</dev/console || fail "cannot attach stdin to /dev/console"
+exec 1>/dev/console || fail "cannot attach stdout to /dev/console"
+exec 2>/dev/console || fail "cannot attach stderr to /dev/console"
+
+echo "[meilis] devtmpfs mounted; /dev/null, /dev/console and /dev/ttyAMA0 verified"
+echo "MEILIS_DEVTMPFS_MOUNT_OK"
+echo "MEILIS_DEV_NODES_OK"
+
+exec /sbin/init "$@"
