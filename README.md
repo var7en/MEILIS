@@ -50,3 +50,15 @@ Try a clean build, check keyboard accessibility or document a missing driver for
 ## Additional project archive
 
 A separate [MEILIS archive repository](https://github.com/var7en/MEILIS-private-archive) contains an encrypted development snapshot. Access may be restricted; the archive requires a separate recovery key. This public repository remains the primary source for open-source development.
+
+
+## Project founder and voluntary support
+
+MEILIS OS was initiated by [var7en](https://github.com/var7en), the project founder and originator of the idea. Thank you to everyone contributing to its development.
+
+If you believe in the MEILIS OS vision and would like to support its creator and continued development, voluntary donations of any amount are welcome. Donations are not required to use the project and do not promise any special privileges.
+
+- **Bitcoin (BTC, Bitcoin network):** `bc1qx4rfje6pvxvcyhhp5ycg2f7nnrecrer0hqvq6a`
+- **Toncoin (TON, TON network):** `UQC1uN5tZDq_EFY_u9kGcOSTF8LJI_vHcVleB2ygqCjK8xHp`
+
+Please verify the address and network before sending. A GitHub star, feedback, or a code contribution is also valuable support. Thank you for believing in the idea!
