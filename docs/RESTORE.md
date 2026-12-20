@@ -55,3 +55,13 @@ This creates a separate tools image only. The [reference directory](../docker/me
 ## Verification record · 2026-12-20
 
 Base dafba302916103425f0ac5b95f5bdc8114d80ca7 plus Linux tool lookup, machine selection and explicit ELF test input in this change. Linux x86-64, Clang/LLD 19.1.7, QEMU 10.0.13, Cortex-A15, 512 MiB. ARM ELF entry 0x40200000, SHA-256 `871edfde26dcbe224d04a0cb8b4cfab009b552b1a62e7c3f0b191e91a3c8cd32`. The initial inspection suite lacked build/meilis.elf. With the new disposable ELF, 40 tests passed. The exact boot transcript and console test passed, including FIFO and page cleanup. Builder frontend built with Node 24.24.0 and Vite 6.4.6. Both locales had 289 keys. All 57 build.rs guest inputs were present. Desktop bundle, Docker rebuild, physical phone and full backup restoration remain unverified.
+
+## Display capture on QEMU 10
+
+With the same out directory and the QEMU ramfb ROM (vgabios-ramfb.bin) on the emulator firmware search path, run from system/virt-armv7:
+
+```sh
+MEILIS_QEMU_MACHINE=virt-10.0 python3 -B image.py screen-test --out "$out" --capture-dir "$out/captures"
+```
+
+Use a new capture directory. On Debian the ROM was supplied by seabios. For an unpacked toolchain we passed its directory via QEMU -L. The first attempt rejected monitor-qmp on QEMU 10, and the second lacked the ROM. The version-specific control monitor plus ROM produced boot.ppm and after-timeout.ppm and passed the display and timeout checks. The README shows a lossless PNG of boot.ppm. This check does not exercise touch input.

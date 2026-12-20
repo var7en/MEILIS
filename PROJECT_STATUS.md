@@ -500,3 +500,5 @@ MEILIS OS остаётся самостоятельной системой. Гл
 ### 2026-12-05 · Закрытие и повторное открытие окна
 
 При выходе из короткой команды запуска окно закрывалось и оставляло QEMU в фоне. Предпросмотр теперь получает отдельную сессию и обрабатывает SIGTERM. После выхода команды измерено видимое окно 420 × 732. В отдельном тесте закрытие окна завершило его QEMU. Образ гостя не изменился. Окончательный пакет собран и установлен после 9/9 тестов Rust, проверки нативного окна, подписи и повторной загрузки базы. В evidence/phone-builder-0.2 сохранены demo-bounds.log, native-final.log, bundle-final.log и installed.sha256.
+
+2026-12-20 · ARMv7 display capture on QEMU 10.0.13 passed with the control monitor and SeaBIOS ramfb ROM. See docs/RESTORE.md for prerequisites and initial failures.

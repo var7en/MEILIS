@@ -244,8 +244,11 @@ def console_roundtrip(image, disk=None, fail_sector=None, disk_checks=None,
     if rtc: argv+=["-rtc","base="+rtc]
     if qmp_fd is not None:
         argv += display_devices(keyboard, pointer, portrait)
-        argv += ["-chardev", f"socket,id=screenqmp,fd={qmp_fd}",
-                 "-object", "monitor-qmp,id=screen-monitor,chardev=screenqmp"]
+        argv += ["-chardev", f"socket,id=screenqmp,fd={qmp_fd}"]
+        if os.getenv("MEILIS_QEMU_MACHINE") == "virt-10.0":
+            argv += ["-mon", "chardev=screenqmp,mode=control"]
+        else:
+            argv += ["-object", "monitor-qmp,id=screen-monitor,chardev=screenqmp"]
         inherited = (qmp_fd,)
     describe(argv)
     prompt = b"meilis> "

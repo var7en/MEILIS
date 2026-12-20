@@ -638,3 +638,5 @@ MEILIS OS остаётся самостоятельной системой. Гл
 
 
 2026-12-20 · [Сборка из GitHub](docs/RESTORE.md). Проверены веб-интерфейс Builder и консоль ARMv7 в QEMU 10.0.13 на Linux. Остаются нативная сборка macOS, независимая проверка Docker и сверка не опубликованных локальных данных.
+
+2026-12-20 · ARMv7 display capture on QEMU 10.0.13 passed with the control monitor and SeaBIOS ramfb ROM. See docs/RESTORE.md for prerequisites and initial failures.
