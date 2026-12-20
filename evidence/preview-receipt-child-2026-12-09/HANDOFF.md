@@ -1,0 +1,7 @@
+# Handoff
+
+Completed bounded U-36 source-only receipt child-ownership fix after five reproduced original-body assertions. Eight new reusable Unix tests, full actual crate88 passed1 ignored×3/non-test lib/seven compiled assertion mutants PASS. Initial harness errors retained separately. [Results](README.md), [audit](AUDIT.md), [contract](../../OS-BUILDER/docs/PREVIEW_CHILD_HANDOFF.md), [final manifest](final-verification.json), [separate byte readback](roundtrip-verification.json).
+
+Do not replay frozen runners, overwrite as-built/canonical artifacts or open protected SQLite. No installation, user profile migration or GUI was performed. Production56/installed5/canonical and24 predecessors preserved; all local work uncommitted/unpushed. Eight tests use exact-body adapter/owned cat, not actual start/resume/QEMU; process-tree and kill/wait failure/durability/later SQLite boundary remain unqualified. Guest campaigns were not repeated.
+
+Next: inspect a new concrete safe local prerequisite/defect, without arbitrary features/repeating games campaigns. Before tests/edits make a new PLAN/checkpoint from this final source manifest/raw protected inventories and25 completed stages. No runtime patch without reproduction. Do not silently invent storage/security architecture or remove hardware/authority gates, replace installed Builder, publish/use RF or implement Mind prematurely. Stable46 IDs, U-36/U-40/U-42 IN_PROGRESS, U-12/U-13/U-14/U-18 BLOCKED, Mind-last maintained. No independent review claimed; do not retry invalid historical subagent sessions.
