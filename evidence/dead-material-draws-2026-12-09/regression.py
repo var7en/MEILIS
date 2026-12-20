@@ -1,0 +1,19 @@
+"""Fresh copied-source ARM regression; no canonical or frozen output writes."""
+import hashlib,json,os,shutil,subprocess,sys
+from pathlib import Path
+s=Path(__file__).resolve().parent;r=s.parents[1];out=s/'regression-v1';out.mkdir();source=out/'source-inputs';source.mkdir()
+guest=source/'system/virt-armv7';shutil.copytree(r/'system/virt-armv7',guest,ignore=shutil.ignore_patterns('build','__pycache__'))
+for n in ['OS-BUILDER/src-tauri/build.rs','OS-BUILDER/tests/test_embedded_sources.py']:
+ p=source/n;p.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(r/n,p)
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+hashes={str(p.relative_to(source)):sha(p) for p in sorted(source.rglob('*')) if p.is_file()};(out/'source-hashes.json').write_text(json.dumps(hashes,indent=2)+'\n')
+work=out/'work';shutil.copytree(source,work);env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',PATH='/opt/homebrew/bin:'+os.environ['PATH']);records=[]
+def run(label,cmd):
+ cmd=list(map(str,cmd));p=subprocess.run(cmd,cwd=work,env=env,capture_output=True,text=True,timeout=2400)
+ (out/(label+'.stdout')).write_text(p.stdout);(out/(label+'.stderr')).write_text(p.stderr);records.append(dict(label=label,command=cmd,returncode=p.returncode));(out/'commands.json').write_text(json.dumps(records,indent=2)+'\n');assert p.returncode==0,(label,p.stdout[-2000:],p.stderr[-2000:]);return p.stdout
+log=run('regression',[sys.executable,'-B',work/'system/virt-armv7/image.py','test','--out',out/'regression-build','--scratch',out])
+assert 'RESULT: 32/32 QEMU checks plus persistence;' in log and 'PASS reproducible program, initial image and ELF' in log
+log=run('builder-embedded',[sys.executable,'-B',work/'OS-BUILDER/tests/test_embedded_sources.py','--out',out/'embedded-build'])
+assert '57 embedded source files' in log
+for n,h in hashes.items():assert sha(source/n)==h and sha(work/n)==h and sha(r/n)==h,n
+(out/'result.json').write_text(json.dumps(dict(result='PASS',source_files=len(hashes),regression_checks=32,scratch_persistence=True,reproducibility=True,builder_embedded_files=57,exact_sources_unchanged=True),indent=2)+'\n');print('PASS new-source ARM regression 32/32, scratch persistence/reproducibility, 57-file Builder closure/compile/console boot')
