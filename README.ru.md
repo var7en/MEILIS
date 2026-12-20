@@ -1,4 +1,8 @@
-# MEILIS OS
+<p align="center">
+  <img src="assets/branding/meilis.png" width="180" height="180" alt="Логотип MEILIS OS">
+</p>
+
+<h1 align="center">MEILIS OS</h1>
 
 **Русский · [English](README.md)** &nbsp; | &nbsp; [Запуск в QEMU](https://github.com/var7en/MEILIS/blob/meilis-os/docs/RESTORE.md) · [Ветка разработки](https://github.com/var7en/MEILIS/tree/meilis-os) · [Как помочь](CONTRIBUTING.md)
 
