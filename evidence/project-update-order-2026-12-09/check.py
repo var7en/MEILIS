@@ -1,0 +1,6 @@
+import hashlib,json,os,subprocess
+from pathlib import Path
+s=Path(__file__).resolve().parent;o=s/'check-v1';o.mkdir(exist_ok=False);work=s/'host-v1/work';source=s/'host-v1/source-inputs';hashes=json.loads((s/'host-v1/source-hashes.json').read_text());sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+assert all(sha(source/n)==sha(work/n)==h for n,h in hashes.items());temp=o/'temp';temp.mkdir();env=dict(os.environ,PATH=str(Path.home()/'.cargo/bin')+':'+os.environ['PATH'],CARGO_NET_OFFLINE='true',CARGO_TARGET_DIR=str(s/'cargo-target'),TMPDIR=str(temp)+'/',RUSTUP_AUTO_INSTALL='0');cmd=[str(Path.home()/'.cargo/bin/cargo'),'check','--locked','--offline','--lib'];meta=dict(command=cmd,cwd=str(work/'OS-BUILDER/src-tauri'),environment={k:env[k] for k in ['CARGO_NET_OFFLINE','CARGO_TARGET_DIR','TMPDIR','RUSTUP_AUTO_INSTALL']});(o/'command.json').write_text(json.dumps(meta,indent=2)+'\n')
+with (o/'stdout').open('xb') as stdout,(o/'stderr').open('xb') as stderr:p=subprocess.run(cmd,cwd=meta['cwd'],env=env,stdout=stdout,stderr=stderr,timeout=1800)
+assert p.returncode==0;assert all(sha(source/n)==sha(work/n)==h for n,h in hashes.items());(o/'result.json').write_text(json.dumps(dict(result='PASS',returncode=p.returncode,source_snapshot_unchanged=True,actual_crate=True),indent=2)+'\n');print('PASS copied actual crate offline non-test lib check')
