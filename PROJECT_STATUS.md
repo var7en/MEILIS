@@ -1,5 +1,7 @@
 # MEILIS — текущий статус проекта
 
+2026-12-20 · [Сборка из GitHub](docs/RESTORE.md). Проверены веб-интерфейс Builder и консоль ARMv7 в QEMU 10.0.13 на Linux. Остаются нативная сборка macOS, независимая проверка Docker и сверка не опубликованных локальных данных.
+
 ## 2026-12-11 · Stage 23 — G-10 private delivery-qualification model accepted
 
 [Stage 23 contract](FOUNDATION/MEILIS_STAGE_23_DELIVERY_QUALIFICATION_CONTRACT.md) and [accepted copied evidence](evidence/delivery-qualification-2026-12-11/README.md) add only a bounded host candidate-manifest validator. Two cold runs match transcript SHA-256 `e87cdc60a0cd51bb24c08d90e8943795cdeac88e282ed0eec25bddef0c1e1dfd`; required-evidence bypass is detected. This is not a release, signing/provenance/licensing proof, installation, hardware qualification or independent review.

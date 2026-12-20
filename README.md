@@ -1,5 +1,11 @@
 # MEILIS OS
 
+[Build and run the ARMv7 console](docs/RESTORE.md) · [Builder](OS-BUILDER/) · [Contribution guide](CONTRIBUTING.md)
+
+![MEILIS desktop prototype](screenshots/02-desktop.png)
+
+Start with a clean checkout. Help wanted with macOS Builder packaging, keyboard accessibility and reproducing the Docker research environment. Include your commit, host, tool versions and the first failing step in an issue.
+
 **An independent, open-source operating-system project. Legacy devices first.**
 
 [Русская версия](README.ru.md) · [Vision](docs/MEILIS_VISION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
