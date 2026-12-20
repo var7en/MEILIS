@@ -1,0 +1,4 @@
+# Retained unsuccessful attempts
+
+- `arm.py` / `arm-v1`: strict ARM C compilation succeeded, link failed before any QEMU test because the reused private support adapter defines `__aeabi_memcpy8` but not Clang's emitted `__aeabi_memcpy4`. This is a harness/libc adapter gap, not a game assertion or runtime defect. Preserve the entire attempted output; a separate v2 adapter may add only the missing byte-copy wrapper and use a fresh output directory.
+- A narrowly scoped read-only subagent review was requested, but the assistant again incorrectly supplied historical `ses_invalid`. The tool returned `Subagent session not found`; no child started and no independent review occurred. This contradicts the stage plan's no-invalid-lookup intention and is an assistant execution error, not a review result. No further lookup/retry; use direct checks only. Do not award independent-review credit.

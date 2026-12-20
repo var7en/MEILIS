@@ -1,0 +1,8 @@
+# Handoff after bounded game history correction
+
+- Authoritative task list: [all46 IDs](../../UNFINISHED_TASKS.md), statuses unchanged. This stage completes one reproduced Undo ownership correction, not U-40/U-42 or all available work.
+- Runtime diff: only `games.h` Undo invalidation tests target owner; do not change bot-round Undo into individual computer-ply Undo. `test_game_guest.py` expects moves2→moves0. [History contract](../../system/virt-armv7/ui/GAME_HISTORY.md).
+- Accepted runs: host-v1, mutations-v1, arm-v2, regression-v1. Baseline-v1 intentionally fails. arm-v1 is failed adapter link, not runtime failure. No independent-review credit; invalid unstarted review lookup retained.
+- After final/readback freeze, do not edit this directory or replay any runner. Protected original databases must never be opened with SQLite; use fresh writable analysis clones if a later stage needs queries. Installed Builder/shortcut/canonical ELF not replaced without permission.
+- Continue concrete safe local audit and regression rather than claiming all46 complete. Candidate existing RAM UI/input/organizer correctness can be audited without persistence/format changes; reproduce a specific defect before patching. Hostile-FS/transaction/crash recovery, signed trust and normative process architecture require scoped contracts, not marketing claims. Repetition/fifty-move behavior needs an explicit automatic-vs-claim design and bounded RAM history, not silent simplified tournament compliance.
+- Pending physical/package/full-window acceptance needs proper isolated apps and permissions; old installed GUI must not be launched without permanent isolation. Hardware/RF/purchase/publication remains separately gated. Mind/ИИ last, not implemented now.
