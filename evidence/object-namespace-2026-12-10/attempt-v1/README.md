@@ -1,0 +1,1 @@
+Failed pre-acceptance attempt retained. The initial directed suite exposed ambiguous workspace-slot identity and insufficient object scoping: foreign workspace and copied-retarget checks failed. It is not acceptance evidence.
