@@ -1,0 +1,16 @@
+# IPC stage handoff
+
+- Final code: [private IPC experiment](../../system/virt-armv7/experiments/ipc/README.md), unchanged dependency [authority](../../system/virt-armv7/experiments/authority/README.md).
+- Final host [run-v2](run-v2/result.json): strict Clang ASan/UBSan, 2 × 100000 event/list oracle transitions and exact repeat, 390 complete snapshots/seed, eight targeted mutants detected, explicit sizes 0…64/copy independence/wipe/terminal stability/intermediate close. LeakSanitizer disabled on unsupported host. `run-v1` passed but was superseded by added directed assertions.
+- Final ARM [guest-v2](guest-v2/result.json): same final directed C tests linked/ran twice in isolated privileged ARMv7 Cortex-A15/QEMU harness; no disks/network/GUI. Not full oracle corpus on ARM or integration/security/performance/hardware. `guest-v1` failed link on missing AEABI memory helpers; retained, fixed only private test support.
+- No independent agent/human review obtained; self-tests are not review. Keys/structs/caller identity/pointers trusted, serialized calls, no real syscalls/processes/VM/concurrency. Endpoint/root/send grant reconciliation requires the supplied `im_domain_close`/`im_revoke` wrappers, not destructive authority calls directly. Receivers can retain copies outside model wipe; cancel cannot undo external effects.
+- Source/status/docs changed only as recorded; prior authority/kernel/Builder code and canonical ELF not changed. All 273 baseline inputs protected except seven named status/log files; new experiment sources separate. Profiles checked raw, SQLite not opened. Installed/shortcut/Preview untouched, no installs/publication/commit/push/ADB/RF.
+- [Final recursive manifest](final-verification.json) and [readback](roundtrip-verification.json) include inputs/results/failures and previous-stage preservation. One-shot start/finalize scripts must not be rerun in this same stage. Fresh output path required for every test invocation.
+
+## Continue autonomously, bounded and reversible
+
+1. Read U-01…U-46 and the Foundation proposals; keep actual completed slices and safety gates, do not reimplement them.
+2. Next local prerequisite: separate supervisor/restart lifecycle contract before its model. Bound automatic failures/restarts and time, distinguish stop/close/crash, allocate fresh service lifetimes, do not silently replay IPC or resurrect grants. Tests must include adversarial restart loops, stale handles, denial preservation, close resource cleanup and max-counter exhaustion.
+3. Keep real-service scheduling/permissions/kernel ABI/storage/delivery integration behind their existing gates. U-12/U-13/U-14/U-18 remain BLOCKED; U-01 old GUI/full rollback/physical AppKit/package acceptance remains NOT VERIFIED. Do not repeat identical ineffective background mouse clicks or launch old GUI with unproven isolation.
+4. Mind U-37 stays last/NOT_STARTED. Hardware exact-device/boot-recovery/driver/RF, installed app/shortcut replacement and external publication require separate approvals. A-03/A-04/D-01…D-12 preserved, D-02 deferred.
+5. Preserve failures, frozen evidence and append-only logs. Do not open production/frozen SQLite; do not close user apps. No unfinished background work remains from final IPC checks.
