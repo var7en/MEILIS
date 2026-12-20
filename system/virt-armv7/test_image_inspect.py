@@ -1,4 +1,5 @@
 """Structural ARM ELF sanity checks; no executable launch or trust qualification."""
+import os
 import contextlib
 import hashlib
 import io
@@ -172,7 +173,7 @@ class InspectTests(unittest.TestCase):
                     self.reject(data)
 
     def test_canonical_copy_valid_and_payload_truncation_rejected(self):
-        path = image.ROOT / 'build/meilis.elf'
+        path = Path(os.environ.get('MEILIS_TEST_ELF', image.ROOT / 'build/meilis.elf'))
         data = path.read_bytes()
         self.assertEqual(self.inspect(data)[0], data)
         header = HEADER.unpack_from(data)

@@ -635,3 +635,8 @@ MEILIS OS остаётся самостоятельной системой. Гл
 - Copied-source27 tests×3 PASS, selected93 prior archive/ELF/inventory tests PASS,10 distinct syntax-compiled assertion-detected template mutants PASS. Four cases per run execute real private Python child with private fake QEMU; no actual QEMU/GUI/Rust/guest/physical/platform/package/review qualification. --check remains a headless QEMU launch, not validate-only.
 - Static guards do not provide hostile-FS/TOCTOU/locking; executable trust/version/fallback, disk partial creation/cleanup/short writes/durability, ELF symlinks/special paths remain unqualified. Invalid helper session call failed before spawn, no independent review credited. No failed test campaign replayed.
 -337 indexed paths/35 frozen predecessors/production56/installed5/canonical/all46 statuses/gates/Mind-last preserved. No protected SQLite opens, installation/package/shortcut/as-built replacement, network/device/RF/purchase/publication/commit/push. evidence/portable-launcher-2026-12-10/{README,PLAN,ATTEMPTS,HANDOFF}.md plus manifest/separate byte readback. U-36/U-42 stay IN_PROGRESS; not MEILIS completion or exhaustion of safe work.
+
+
+2026-12-20 · [Сборка из GitHub](docs/RESTORE.md). Проверены веб-интерфейс Builder и консоль ARMv7 в QEMU 10.0.13 на Linux. Остаются нативная сборка macOS, независимая проверка Docker и сверка не опубликованных локальных данных.
+
+2026-12-20 · ARMv7 display capture on QEMU 10.0.13 passed with the control monitor and SeaBIOS ramfb ROM. See docs/RESTORE.md for prerequisites and initial failures.

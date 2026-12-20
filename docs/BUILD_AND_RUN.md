@@ -1,11 +1,13 @@
 # Getting the source / Как открыть проект
 
+[Clean checkout, tested commands and limitations](RESTORE.md)
+
 ```sh
-git clone https://github.com/var7en/MEILIS.git
+git clone --branch meilis-os https://github.com/var7en/MEILIS.git
 cd MEILIS
 ```
 
-Open this directory in an editor. Start with the component README and its build manifest. Source paths are preserved. Generated outputs, raw evidence, private data and some resources are omitted. A clean build has not been verified by the publisher. Do not flash a phone.
+Open this directory in an editor. Start with the component README and its build manifest. Source paths are preserved. Generated outputs, raw evidence, private data and some resources are omitted. See RESTORE.md for verified components. Do not flash a phone.
 
 ## Entry points found in this snapshot
 - "Cargo.lock"

@@ -1,0 +1,5 @@
+schema_version = 1
+project_id = 9
+name = "MEILIS · Игры"
+description = "День и ночь. Игры, часы и календарь. Тесты находятся в папке «Сервис»."
+target_kind = "mobile"

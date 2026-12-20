@@ -1,0 +1,3 @@
+# Unstarted read-only triage call
+
+A read-only explore triage was requested, but the assistant incorrectly supplied the invalid historical sessionID `ses_invalid`, despite the prior instruction not to repeat invalid lookups. The tool returned `Subagent session not found`; no child started, no file was read/edited, and no triage or review credit is claimed. This was an assistant execution error, not an environment-qualified review or test result. No retry/lookup will be made. Continue only with direct local read-only inspection or explicitly scoped local tests. Independent review remains unavailable.

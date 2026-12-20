@@ -1,0 +1,9 @@
+# Handoff — resume receipt guard
+
+1. Read [audit](AUDIT.md), [contract](../../OS-BUILDER/docs/RESUME_RECEIPTS.md), [acceptance](host-final-v2/acceptance.json), then final manifest/readback. Do not rerun frozen one-shot scripts or edit captured inputs/previous evidence.
+2. Accepted runtime change is only `virtual_machine.rs` receipt read/validation before source unpack/open_saved/AppState; new `resume_tests.rs` has 15 tests. Existing writer/schema/SQLite/guest/build index unchanged. 58 passed/1 ignored x3, 12 compiled assertion mutants, offline lib check PASS. No actual resume/QEMU/GUI/new package qualified.
+3. `before` is historical: 305 files captured at checkpoint, not a rollback package. Do not copy it over newer user work. Production/installed raw-hash inventories are observational, not an atomic machine backup; never open their databases for tests.
+4. Next safe work is **read-only** assessment of remaining existing start-log/content and screen snapshot boundaries. Separate generated screen config from resume receipt and managed manifest; don't impose 64 KiB on art data. Make a new stage only for a concrete reproducible defect with copied-source synthetic tests. No arbitrary new format/persistence/permissions/architecture.
+5. If no justified reversible defect remains, record the limit. Full completion still needs architecture/enforcement/review, storage/time/delivery, qualified hardware, physical/AppKit/GUI/package acceptance and trust/recovery contracts. Installed replacement/hardware/RF/destructive/external work needs explicit agreement. Mind last/optional. Keep U-36 IN_PROGRESS and all stable U IDs/gates.
+
+No independent child review occurred, no dependency/toolchain install/network/publication/commit/push. Changes are local and uncommitted. Final manifest and readback are the trusted checkpoint only once both report PASS.

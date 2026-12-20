@@ -1,0 +1,14 @@
+# U-36/U-42 · project ELF staging cleanup evidence
+
+Concrete follow-up to the frozen [portable ZIP stage](../portable-archive-cleanup-2026-12-09/README.md). `prepare` left its separate unpublished temporary ELF after read/write/close/rename failures. Minimal helper-only `finally` cleanup until successful rename; original errors and unrelated/previous output preserved. [Contract](../../OS-BUILDER/docs/PROJECT_ELF_STAGING_CLEANUP.md), [test](../../OS-BUILDER/tests/test_project_elf_staging.py).
+
+- [Plan](PLAN.md), [checkpoint](checkpoint.json), [325-path baseline](baseline.json): portable predecessor manifest `cef86fd38a4fcacf64a9f1be892f978ac7a56951f40f3ed5b7dcb97c296c909d`, protected raw production56/installed5/canonical unchanged.
+- [Baseline-v1](baseline-v1/result.json):6 real assertion failures, no test errors; [baseline-v2](baseline-v2/result.json): same6 with strengthened pre-check allocation oracle on exact original helper.
+- [Host-v1](host-v1/result.json), [host-v2](host-v2/result.json):14 new private ELF fixture tests +14 previous real-ZIP tests, three runs each. Host-v2 authoritative. Tests do not run real build, screen, GUI or launcher.
+- [Partial mutations-v1 failure analysis](mutations-v1/failure-analysis.json): seven attempted variants retained; skipped screen check produced assertions plus a fabricated MagicMock file path error. Strict classification rejected it. Pre-allocation tests now use explicit AssertionError if allocation occurs unexpectedly.
+- [Mutations-v2](mutations-v2/result.json), [records](mutations-v2/records.json):8 unique syntax-valid prepare variants detected by assertions, no errors. Original partial run not replayed or relabeled PASS.
+- [Actual copied Builder](builder-v1/result.json):88 passed1 ignored and non-test library check locked/offline, private source/work/target/TMPDIR, no GUI/protected database open.
+- [Embedded source regression](embedded-v1/result.json):57-input closure/compile/ELF/console boot PASS, copied guest tree and explicit private output. No new full32 guest regression/package/physical claim.
+- [Audit](AUDIT.md), [handoff](HANDOFF.md), [manifest](final-verification.json), [separate-process readback](roundtrip-verification.json):327 final source/doc paths,28 frozen predecessors, append-only logs and protected inventories.
+
+Best effort, not crash/hostile-FS/short-write defense/multi-artifact rollback/storage protocol/security architecture. Layout/log writes remain; published ELF remains after later archive failure. OS refusal can leave staging; process kill skips finally. See contract for limits. No installed/as-built/shortcut/canonical/production replacement, network/install/device/RF/publication/commit/push. Independent review unavailable. U-36/U-40/U-42 IN_PROGRESS/all46 IDs/gates/Mind-last retained. Never replay frozen one-shot runners.

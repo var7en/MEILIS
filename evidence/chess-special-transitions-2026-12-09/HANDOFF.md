@@ -1,0 +1,11 @@
+# Handoff · special chess transitions
+
+Test-only completion:326 grouped fixture/probe/controller checks×3 host ASan/UBSan,11 successfully compiled assertion mutants,2 byte-identical ARMv7 builds/2 cold QEMU runs. [Scope](../../system/virt-armv7/ui/CHESS_SPECIAL_TESTS.md), [results](README.md), [audit](AUDIT.md), [manifest](final-verification.json), [readback](roundtrip-verification.json).
+
+No runtime defect reproduced. Exact rules/bot/games/pieces headers and all other runtime/Builder/guest57 inputs unchanged. New opt-in test and documentation only, plus status/backlog updates/append-only logs. No baseline game failure is claimed: host-v1 fails before assertions due to unsupported LeakSanitizer; v2 passes with it disabled; v3 strengthens independent promotion-button expected order before mutations. These immutable outcomes are retained. Leak detection is not qualified.
+
+Fixtures cover both colours, castling directions, denied rights/blockers/attacked squares, en passant self-check/evasion/expiry and full-byte legality restoration, all promotions, actual controller pending/completed undo and other-game/no-save preservation in both orientations. Controller snapshots use existing play for transition integration; direct effects have separate fixture assertions, not a second chess engine. ARM uses same stub drawing/timer/save hooks and libc/assert/entry adapters; not actual render/physical clicks/installed package/process isolation/complete tournament rules/independent review.
+
+315 baseline paths checked;317 current sources/docs after two additions.23 frozen predecessor stages/protected production56/installed5/canonical ELF preserved without DB opens, replacement, network/install/device/RF/publication/commit/push. Frozen one-shot runners never replayed. U-40/U-42 remain IN_PROGRESS,46 IDs/all storage-authority-hardware/A-03/A-04/D gates/Mind-last retained.
+
+Next: inspect genuinely new local prerequisites or reproducible defects, not old6338-position/88-sudoku/perft campaigns. Do not add arbitrary game limits, persistence/storage protocol, crypto/security architecture or package/device acceptance under this test-only scope. Explicit installed replacement and physical/RF/publishing permissions are still required.

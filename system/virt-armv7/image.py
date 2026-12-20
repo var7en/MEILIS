@@ -92,10 +92,16 @@ def inspect(path):
 
 
 def build(directory, variant=None, persistence=False, screen_volume=False):
-    rustc = Path.home() / ".cargo/bin/rustc"
-    sysroot = Path(command([rustc, "--print", "sysroot"]))
-    linker = sysroot / "lib/rustlib/aarch64-apple-darwin/bin/rust-lld"
-    clang = command(["xcrun", "--find", "clang"])
+    if sys.platform == "linux":
+        clang = shutil.which("clang")
+        linker = shutil.which("ld.lld")
+        if not clang or not linker:
+            raise RuntimeError("ARMv7 requires clang and ld.lld on PATH")
+    else:
+        rustc = Path.home() / ".cargo/bin/rustc"
+        sysroot = Path(command([rustc, "--print", "sysroot"]))
+        linker = sysroot / "lib/rustlib/aarch64-apple-darwin/bin/rust-lld"
+        clang = command(["xcrun", "--find", "clang"])
     target = [clang, "--target=armv7-none-eabi", "-mcpu=cortex-a15", "-marm", "-mfloat-abi=soft"]
     command([clang, "--version"])
     command([linker, "-flavor", "gnu", "--version"])
@@ -148,8 +154,11 @@ def build(directory, variant=None, persistence=False, screen_volume=False):
 def qemu_args(image, disk=None, fail_sector=None, scratch_write=False, fail_flush=False):
     if (scratch_write and disk is None) or (fail_flush and not scratch_write):
         raise ValueError("persistence options require the isolated scratch disk")
+    machine = os.getenv("MEILIS_QEMU_MACHINE", "virt-11.1")
+    if machine not in ("virt-11.1", "virt-10.0"):
+        raise ValueError("Unsupported MEILIS_QEMU_MACHINE")
     argv = [
-        "qemu-system-arm", "-M", "virt-11.1,secure=off,virtualization=off,gic-version=2",
+        "qemu-system-arm", "-M", f"{machine},secure=off,virtualization=off,gic-version=2",
         "-cpu", "cortex-a15", "-smp", "1", "-m", "512M", "-display", "none",
         "-serial", "stdio", "-monitor", "none", "-nic", "none", "-no-reboot",
         "-semihosting-config", "enable=off", "-d", "guest_errors",
@@ -235,8 +244,11 @@ def console_roundtrip(image, disk=None, fail_sector=None, disk_checks=None,
     if rtc: argv+=["-rtc","base="+rtc]
     if qmp_fd is not None:
         argv += display_devices(keyboard, pointer, portrait)
-        argv += ["-chardev", f"socket,id=screenqmp,fd={qmp_fd}",
-                 "-object", "monitor-qmp,id=screen-monitor,chardev=screenqmp"]
+        argv += ["-chardev", f"socket,id=screenqmp,fd={qmp_fd}"]
+        if os.getenv("MEILIS_QEMU_MACHINE") == "virt-10.0":
+            argv += ["-mon", "chardev=screenqmp,mode=control"]
+        else:
+            argv += ["-object", "monitor-qmp,id=screen-monitor,chardev=screenqmp"]
         inherited = (qmp_fd,)
     describe(argv)
     prompt = b"meilis> "

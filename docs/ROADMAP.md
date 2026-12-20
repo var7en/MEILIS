@@ -1,5 +1,7 @@
 # Roadmap
 
+[Clean checkout, tested commands and limitations](RESTORE.md)
+
 1. Persistent graphical note with explicit save failure handling.
 2. Process isolation, permissions, IPC, storage and recovery contracts.
 3. Organizer, Builder, accessible shell and drivers.

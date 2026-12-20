@@ -1,0 +1,9 @@
+# Handoff — startup logs
+
+1. Read [contract](../../OS-BUILDER/docs/STARTUP_LOGS.md), [audit](AUDIT.md), [acceptance](host-final-v1/acceptance.json), final manifest and separate-process readback. Never rerun frozen scripts; make a fresh stage for new evidence.
+2. Runtime patch only virtual_machine.rs: private bounded startup log read/readiness helper at the three former unbounded sites. 2,000,000 accepted/2,000,001 observed, missing empty, other errors through existing kill/wait cleanup. Writer/cadence/deadline/formats/SQLite/guest untouched. New startup_tests.rs has 10 tests, actual crate 68 passed/1 ignored x3, 12 compiled assertion mutants/offline lib check PASS. No actual start/SourceDirectory/workflow/GUI/QEMU acceptance.
+3. Preserve 307 baseline paths plus test/contract additions, 18 prior frozen stages, installed/production/canonical/as-built/shortcuts. `before` is history, not a full restore package; do not overwrite newer work. Production/frozen SQLite raw hashed, never opened.
+4. Adjacent screen read/save/build/import guards already exist and remain unchanged; do not repeat absent-guard claims or cap valid art at 64KiB. Remaining `.output()` and standalone export/template concerns need a distinct boundary analysis and concrete reproducer before any patch.
+5. All U-01…U-46 not completed. U-36 IN_PROGRESS; architecture/enforcement/review, storage/time/delivery, physical/AppKit/GUI/package, exact hardware/trust/recovery remain gates. Device/RF/install replacement/destructive/external work requires separate agreement. Mind optional and last.
+
+No independent review occurred; failed child-session lookups are not review. No dependency/toolchain install, GUI/QEMU/device/network/publication/commit/push. Changes remain local/uncommitted. Final checkpoint valid only when manifest and separate-process readback both PASS.
