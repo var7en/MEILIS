@@ -1,0 +1,414 @@
+/* PL031 provides civil time. Use the generic timer, never civil time, for durations. */
+static uint32_t now;
+static int solar=-1;
+static bool compact;
+#ifdef __ANDROID__
+#define CIVIL_NOW mobile_time
+#else
+#define CIVIL_NOW (*(volatile const uint32_t *)0x09010000)
+#endif
+static bool night(void) { if(solar>=0)return solar; return now%86400<7*3600 || now%86400>=20*3600; }
+static void host_request(unsigned service)
+{
+    // One-way counter, no paths or message content. Only the Mac preview listens.
+    volatile uint32_t *mail=pixels+TALL_WIDTH*TALL_HEIGHT;
+    *mail=((*mail+256)&0xffffff00u)|service; barrier();
+}
+static char *put_uint(char *p,unsigned v,unsigned digits_min)
+{
+    char b[12]; unsigned n=0;
+    do {b[n++]='0'+v%10; v/=10;} while(v||n<digits_min);
+    while(n) *p++=b[--n];
+    *p=0; return p;
+}
+static char *put_time(char *p,unsigned sec,bool show_seconds)
+{
+    p=put_uint(p,sec/3600,2); *p++=':';
+    p=put_uint(p,sec/60%60,2);
+    if(show_seconds) { *p++=':'; p=put_uint(p,sec%60,2); }
+    return p;
+}
+static void action_button(unsigned x,unsigned y,unsigned w,const char *label,bool filled)
+{
+    surface((struct box){x,y,w,48},15,filled?INK:FOCUS);
+    centered(x+w/2,y+30,label,1,filled?BACKGROUND:INK);
+}
+
+/* Signed decimal, up to four fractional places. Products are checked before scaling. */
+#define SCALE 10000
+#define LIMIT 999999999999LL
+static int64_t input,total;
+static char op,expression[48];
+static bool fresh=true,arithmetic_error,answered;
+static int fraction=-1;
+static const char *const calc_keys[]={"7","8","9","/","4","5","6","*","1","2","3","-","С","0","=","+"};
+static const char *const dial_keys[]={"1","2","3","4","5","6","7","8","9","+","0","Стереть"};
+
+static uint64_t divide(uint64_t n,uint64_t d)
+{
+    uint64_t q=0,r=0;
+    for(unsigned i=0;i<64;i++){
+        r=(r<<1)|(n>>63); n<<=1; q<<=1;
+        if(r>=d){r-=d;q|=1;}
+    }
+    return q;
+}
+static char *decimal(char *p,int64_t v,int precision)
+{
+    if(v<0){*p++='-';v=-v;}
+    unsigned whole=divide(v,SCALE), part=v-(int64_t)whole*SCALE;
+    p=put_uint(p,whole,1);
+    if(part||precision>=0){
+        *p++=',';
+        char *start=p; p=put_uint(p,part,4);
+        while(p>start && (int)(p-start)>precision && p[-1]=='0') --p;
+    }
+    *p=0; return p;
+}
+static void describe(void)
+{
+    char *p=expression;
+    if(op){p=decimal(p,total,-1); *p++=' '; *p++=op; *p++=' '; *p=0;}
+    if(!op||!fresh) decimal(p,input,fraction);
+}
+static void calculate(unsigned i)
+{
+    const unsigned factor[]={1000,100,10,1};
+    if(i==12){
+        op=0;input=total=0;fresh=true;arithmetic_error=answered=false;fraction=-1;
+        describe();return;
+    }
+    if(arithmetic_error)return;
+    char c=i<16?*calc_keys[i]:',';
+    if(i>=16 || (c>='0'&&c<='9')){
+        if(fresh)input=0;
+        fresh=answered=false;
+        if(i==17) {
+            if(fraction>0) {
+                unsigned step=10*factor[--fraction]; input=divide(input,step)*step;
+            } else if(!fraction) fraction=-1;
+            else input=divide(input,10*SCALE)*SCALE;
+        } else if(c==',') {if(fraction<0)fraction=0;}
+        else if(fraction<0) input=input*10+(c-'0')*SCALE;
+        else if(fraction<4) input+=(c-'0')*factor[fraction++];
+        if(input>LIMIT)arithmetic_error=true;
+        describe();return;
+    }
+    if(c=='=' && fresh && (op||answered))return;
+    describe();
+    if(!fresh || !op){
+        int64_t result=input;
+        uint64_t a=total<0?-total:total, b=input<0?-input:input;
+        if(op=='+')result=total+input;
+        if(op=='-')result=total-input;
+        if(op=='*'||op=='/'){
+            if((op=='/'&&!b)||(op=='*'&&b&&a>divide(LIMIT*SCALE,b))){
+                arithmetic_error=true;return;
+            }
+            result=op=='*'?divide(a*b+SCALE/2,SCALE):divide(a*SCALE+b/2,b);
+            if((total<0)!=(input<0))result=-result;
+        }
+        if(result>LIMIT||result< -LIMIT){arithmetic_error=true;return;}
+        total=input=result;
+    }
+    answered=c=='='; op=answered?0:c;fresh=true;fraction=-1;
+    if(!answered)describe();
+}
+static unsigned fit_text(const char *s,unsigned size,unsigned w)
+{
+    while(size){
+        unsigned len=0;const char *p=s;
+        while(*p)len+=glyph_for(decode(&p),size)->advance;
+        if(len<=w)break;
+        --size;
+    }
+    return size;
+}
+
+static char dial[22], draft[161], note[65];
+static unsigned digits, letters, note_bytes, keyboard_set;
+static bool no_service, typing_note;
+static const char *const alphabet[3][4]={
+    {"йцукенгшщзх","фывапролджэ","ячсмитьбюъё",",.?!-:()"},
+    {"ЙЦУКЕНГШЩЗХ","ФЫВАПРОЛДЖЭ","ЯЧСМИТЬБЮЪЁ",",.?!-:()"},
+    {"1234567890","qwertyuiop","asdfghjkl","zxcvbnm@+"}
+};
+static void type_keys(bool render,unsigned x,unsigned y)
+{
+    unsigned *n=typing_note?&note_bytes:&letters, max=typing_note?64:160;
+    char *data=typing_note?note:draft;
+    for(unsigned r=0;r<4;r++){
+        const char *p=alphabet[keyboard_set][r];
+        for(unsigned c=0;*p;c++){
+            char key[3]={*p++,0,0};
+            unsigned len=(uint8_t)key[0]>=128?2:1;
+            if(len==2)key[1]=*p++;
+            struct box b={10+c*42,412+r*55,39,49};
+            if(render){surface(b,8,FOCUS);centered(b.x+19,b.y+31,key,1,INK);}
+            else if(is_inside(b,x,y)&&*n+len<=max){
+                for(unsigned j=0;j<len;j++)data[(*n)++]=key[j];
+                data[*n]=0;return;
+            }
+        }
+    }
+    if(render){
+        action_button(15,638,110,keyboard_set==0?"АБВ":keyboard_set==1?"123":"абв",false);
+        action_button(130,638,200,"Пробел",false);action_button(336,638,130,"Стереть",false);
+    } else if(y>=638&&y<686){
+        if(x<128)keyboard_set=(keyboard_set+1)%3;
+        else if(x<332){if(*n<max)data[(*n)++]=' ';}
+        else if(*n){do {--*n;}while(*n && ((uint8_t)data[*n]&192)==128);}
+        data[*n]=0;
+    }
+}
+static void message_text(const char *s,unsigned top)
+{
+    unsigned x=24;
+    for(;*s;){
+        char key[3]={*s++,0,0};
+        if((uint8_t)key[0]>=128)key[1]=*s++;
+        const char *tmp=key;
+        unsigned adv=glyph_for(decode(&tmp),0)->advance;
+        if(x+adv>456){top+=22;x=24;}
+        text(x,top,key,0,INK); x+=adv;
+    }
+}
+static void composer(void)
+{
+    text(24,106,typing_note?"Напоминание":"Черновик СМС",3,INK);
+    if(!typing_note)action_button(24,132,432,digits?dial:"Указать номер",false);
+    message_text(typing_note?note:draft,209);
+    text(24,387,typing_note?"Текст хранится до закрытия эмулятора.":android?"Отправку подтвердите в Android.":"Нет модема. Черновик хранится до закрытия окна.",0,INK);
+    type_keys(true,0,0);
+    action_button(24,706,432,typing_note?"Готово":android?"Открыть сообщения":no_service?"Не отправлено. Нет сети":"Отправить  /  нет сети",typing_note);
+}
+
+static bool ticking;
+static uint64_t elapsed,started;
+static unsigned shown;
+static unsigned millis(void)
+{
+    uint64_t ticks=elapsed+(ticking?timer_ticks()-started:0);
+    return elapsed_seconds(ticks*1000,timer_frequency());
+}
+static struct box tool_key(unsigned i)
+{
+    unsigned cols=view==DIAL?3:view==WATCH?2:4;
+    unsigned w=432/cols;
+    return (struct box){24+w*(i%cols)+4,305+100*(i/cols),w-8,88};
+}
+static unsigned key_count(void){return view==DIAL?12:view==CALC?16:2;}
+static void tool_action(unsigned i)
+{
+    if(view==CALC)calculate(i);
+    else if(view==DIAL){
+        no_service=false;
+        if(i==11){if(digits)dial[--digits]=0;}
+        else if(digits<20&&!(i==9&&digits))dial[digits++]=*dial_keys[i];
+    }else if(i){ticking=false;elapsed=0;}
+    else {
+        if(ticking)elapsed+=timer_ticks()-started;
+        else started=timer_ticks();
+        ticking=!ticking;
+    }
+}
+struct date {unsigned y,m,d;};
+static unsigned days(unsigned year,unsigned month)
+{
+    const unsigned char table[]={31,28,31,30,31,30,31,31,30,31,30,31};
+    return table[month-1]+(month==2 && !(year%4) && (year%100 || !(year%400)));
+}
+static struct date from_day(unsigned day)
+{
+    unsigned y=1970,m=1;
+    while(day>=337+days(y,2)){day-=337+days(y,2);y++;}
+    while(day>=days(y,m)){day-=days(y,m);m++;}
+    return (struct date){y,m,day+1};
+}
+static void date_text(char *p,unsigned day)
+{
+    struct date d=from_day(day);
+    p=put_uint(p,d.d,2);*p++='.';p=put_uint(p,d.m,2);*p++='.';put_uint(p,d.y,4);
+}
+static unsigned day,shown_month,alarm_min[2],due_min[2],ringing;
+static bool past,recipient;
+static void civil_init(void)
+{
+    now=CIVIL_NOW;
+    day=(now/60+1)/1440;
+    shown_month=day+1-from_day(day).d;
+    alarm_min[0]=alarm_min[1]=(now/60+1)%1440;
+    if(automatic)dark=night();
+}
+static bool tick_clock(void)
+{
+    static uint64_t last;
+    uint64_t t=timer_ticks();
+    if(t-last<timer_frequency()/50)return false;
+    last=t;
+    uint32_t old=now;
+    now=CIVIL_NOW;
+    bool update= view==WATCH && (old!=now || (ticking&&millis()!=shown));
+    if(automatic && dark!=night()){dark=night();update=true;}
+    for(unsigned i=0;!ringing&&i<2;i++){
+        if(due_min[i] && now/60>=due_min[i]){
+            due_min[i]=0;update=true;if(!(notices[i]&1))continue;ringing=i+1;compact=notices[i]&64;if(notices[i]&2)host_request(3);
+        }
+    }
+    return update;
+}
+static void draw_ring(void)
+{
+    unsigned n=notices[ringing-1],mode=(n>>4)&3;
+    const char *title=(n&4)?(ringing==1?"Часы":"Календарь"):"Уведомление";
+    char snippet[65];unsigned len=0;
+    if(mode&&ringing==2){
+        const char *p=note;for(unsigned i=0;*p&&i<14;i++)decode(&p);
+        while(note+len<p){snippet[len]=note[len];len++;}
+        if(*p){snippet[len++]='.';snippet[len++]='.';snippet[len++]='.';}
+    }
+    snippet[len]=0;
+    if(compact){
+        surface((struct box){10,10,460,90},20,INK);surface((struct box){12,12,456,86},19,BACKGROUND);
+        if(n&8)app_symbol(27,22,ringing==1?6:12);
+        text(106,47,title,1,INK);text(106,78,*snippet?snippet:"Нажмите, чтобы открыть",0,INK);
+        text(422,65,"x",2,INK);return;
+    }
+    surface((struct box){10,220,460,324},20,INK);
+    surface((struct box){12,222,456,320},20,BACKGROUND);
+    centered(240,277,title,2,INK);if(n&8)app_symbol(27,239,ringing==1?6:12);
+    char t[12];put_time(t,now%86400,false);centered(240,336,t,3,INK);
+    if(ringing==2&&mode)message_text(mode==1?snippet:note,390);
+    action_button(24,470,204,"Через 5 минут",false);
+    action_button(242,470,214,"Закрыть",true);
+}
+static void alarm_ui(unsigned index)
+{
+    char time[16],when[40];
+    unsigned t=alarm_min[index]*60;
+    put_time(time,t,false);
+    centered(240,562,time,3,INK);
+    action_button(24,523,55,"- ч",false);action_button(88,523,55,"+ ч",false);
+    action_button(337,523,55,"- м",false);action_button(401,523,55,"+ м",false);
+    action_button(24,595,432,due_min[index]?"Выключить":android?"Сигнал в открытом MEILIS":index?"Напомнить":"Включить будильник",true);
+    if(due_min[index]){
+        date_text(when,due_min[index]/1440);when[10]=' ';put_time(when+11,due_min[index]%1440*60,false);
+        centered(240,685,when,1,INK);
+    } else centered(240,685,index&&past?"Выберите будущее время":"Выключено",1,INK);
+    if(android)action_button(24,710,432,index?"Создать событие в Android":"Поставить будильник Android",false);
+    else centered(240,729,"Один сигнал, пока открыто это окно",0,INK);
+}
+static void alarm_action(unsigned i,unsigned x,unsigned y)
+{
+    if(android&&y>=710&&y<758){host_request(i?18:17);return;}
+    if(y>=523&&y<571 && (x<144||x>=337)){
+        int change=x<83?-60:x<144?60:x<396?-1:1;
+        alarm_min[i]=(1440+alarm_min[i]+change)%1440;due_min[i]=0;past=false;
+    }
+    if(y>=595&&y<643){
+        if(due_min[i]){due_min[i]=0;return;}
+        unsigned at=(i?day:now/86400)*1440+alarm_min[i];
+        if(at<=now/60){if(i){past=true;return;}at+=1440;}
+        due_min[i]=at;
+    }
+}
+static void calendar_ui(bool render,unsigned x,unsigned y)
+{
+    struct date first=from_day(shown_month);
+    unsigned count=days(first.y,first.m);
+    if(render){
+        char title[12];date_text(title,shown_month);
+        centered(240,102,title+3,2,INK);
+        action_button(28,69,78,"<",false);action_button(374,69,78,">",false);
+        const char *const names[]={"Пн","Вт","Ср","Чт","Пт","Сб","Вс"};
+        for(unsigned i=0;i<7;i++)centered(54+62*i,147,names[i],0,INK);
+    } else if(y>=69&&y<117){
+        if(x<110&&shown_month)shown_month-=from_day(shown_month-1).d;
+        if(x>370&&first.y<2105)shown_month+=count;
+        return;
+    }
+    for(unsigned i=0;i<count;i++){
+        unsigned pos=(shown_month+3)%7+i;
+        struct box b={24+62*(pos%7),160+44*(pos/7),60,40};
+        unsigned value=shown_month+i;
+        if(render){
+            if(value==day||value==now/86400)surface(b,11,value==day?INK:FOCUS);
+            char label[4];put_uint(label,i+1,1);
+            centered(b.x+30,b.y+26,label,1,value==day?BACKGROUND:INK);
+            if(due_min[1]&&value==due_min[1]/1440)
+                surface((struct box){b.x+47,b.y+16,6,6},3,value==day?BACKGROUND:INK);
+        }else if(is_inside(b,x,y)){
+            day=value;past=false;return;
+        }
+    }
+    if(render){
+        char title[12];date_text(title,day);
+        centered(116,475,title,1,INK);
+        action_button(217,444,239,note_bytes?"Изменить текст":"+ Текст",false);
+        alarm_ui(1);
+    }else if(y>=444&&y<492&&x>=217)typing_note=true;
+    else alarm_action(1,x,y);
+}
+static void draw_tool(void)
+{
+    if(view==SMS||(view==CALENDAR&&typing_note)){composer();return;}
+    if(view==CALENDAR){calendar_ui(true,0,0);return;}
+    if(view==BROWSER){
+        text(28,130,"MEILIS Браузер",3,INK);
+        text(28,193,android?"Используется браузер телефона.":"Страница откроется в браузере Mac.",0,INK);
+        action_button(24,252,432,android?"Открыть браузер":"Открыть браузер на Mac",true);
+        return;
+    }
+    if(view!=WATCH)text(28,119,titles[view],3,INK);
+    if(view==DIAL){
+        text(28,177,android?"Звонок подтвердите в Android":no_service?"Звонок невозможен. Нет модема и SIM.":"Мобильная сеть недоступна",1,INK);
+        centered(240,253,digits?dial:"Введите номер",2,INK);
+        action_button(24,708,266,android?"Вызов":"Вызов  /  нет сети",android);
+        if(recipient||slot_of(SMS)<CELLS)action_button(301,708,155,"СМС",true);
+    }else if(view==CALC){
+        if(!expression[0])describe();
+        bool result=answered||arithmetic_error;
+        centered(240,result?191:244,expression,fit_text(expression,result?1:3,421),INK);
+        if(arithmetic_error)centered(240,262,"Ошибка. Нажмите С.",2,INK);
+        else if(answered){
+            char answer[24];decimal(answer,input,-1);centered(240,263,answer,fit_text(answer,3,415),INK);
+        }
+        action_button(28,708,99,",",false);action_button(136,708,144,"Стереть",false);
+        text(297,739,"До 4 знаков",0,INK);
+    }else{
+        char time[24],date[16];
+        put_time(time,now%86400,true);date_text(date,now/86400);
+        text(28,108,time,3,INK);text(291,105,date,1,INK);
+        text(28,187,"Секундомер",2,INK);
+        shown=millis();char *p=put_time(time,shown/1000,true);*p++='.';put_uint(p,shown%1000,3);
+        centered(240,255,time,3,INK);
+        text(28,480,"Будильник",2,INK);alarm_ui(0);
+    }
+    for(unsigned i=0;i<key_count();i++){
+        struct box k=tool_key(i);
+        const char *label=view==CALC?calc_keys[i]:view==DIAL?dial_keys[i]:i?"Сброс":ticking?"Пауза":"Старт";
+        bool fill=view==CALC&&i==14;
+        surface(k,18,fill?INK:FOCUS);centered(k.x+k.w/2,k.y+51,label,2,fill?BACKGROUND:INK);
+    }
+}
+static bool tools_action(unsigned x,unsigned y)
+{
+    if(view==BROWSER){if(y>=252&&y<300)host_request(1);return true;}
+    if(view==SMS||(view==CALENDAR&&typing_note)){
+        if(!typing_note&&y>=132&&y<180){recipient=true;view=DIAL;no_service=false;}
+        else if(y>=706&&y<754){if(typing_note)typing_note=false;else if(android)host_request(5);else no_service=true;}
+        else {no_service=false;type_keys(false,x,y);}
+        return true;
+    }
+    if(view==CALENDAR){calendar_ui(false,x,y);return true;}
+    if(view==WATCH&&y>=510){alarm_action(0,x,y);return true;}
+    if(view==DIAL&&y>=708&&y<756){
+        if(x<296){if(android)host_request(4);else no_service=true;}
+        else if(recipient||slot_of(SMS)<CELLS){recipient=no_service=typing_note=false;view=SMS;}
+        return true;
+    }
+    if(view==CALC&&y>=708&&y<756&&x<281){calculate(x<132?16:17);return true;}
+    for(unsigned i=0;i<key_count();i++)
+        if(is_inside(tool_key(i),x,y)){tool_action(i);return true;}
+    return false;
+}

@@ -1,0 +1,5 @@
+# U-36/U-42 · binary packer conformance · plan
+
+Test-only coverage for existing `initpack.py` MINI and `pack_disk.py` MEILFS01 writers. No reproduced runtime defect currently; do not change production packers without one. Independent decoders must verify exact serialized fields, names, offsets, payload bytes, padding and (MEILFS01) CRCs, rather than round-trip through writer code. Exercise all supported counts/size/name/text boundaries, invalid inputs, deterministic generated data, no source writes and CLI exclusive-output behavior on disposable paths.
+
+Checkpoint321 source/doc paths from frozen ELF stage,26 completed predecessors and protected raw production56/installed5/canonical before new tests. New reusable opt-in test, fresh copied host suite×3, eight unique syntax-valid writer source mutants detected by actual assertions. No guest/Builder/runtime/index wiring, new formats/storage contract, full filesystem/ABI/security/trust/physical qualification. No QEMU/GUI/network/install/SQLite/device/RF/publication required for test-only changes. Final docs/status/logs and separate-process manifest readback; all46 IDs/gates/Mind-last remain.

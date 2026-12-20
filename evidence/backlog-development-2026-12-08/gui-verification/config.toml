@@ -1,0 +1,5 @@
+schema_version = 1
+project_id = 1
+name = "Preview isolated verification 2026-12-08"
+description = ""
+target_kind = "mobile"
