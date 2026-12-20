@@ -1,0 +1,13 @@
+# Plan — startup log guards · bounded U-36
+
+Checkpoint: previous resume manifest `037c305d5b65f0d4072779299c732ddbca59fa76348cc1f03eeb9828b52d4e13`; 307 baseline paths/1215 previous evidence files, raw 56 production/5 installed files unchanged. No production/frozen database opened.
+
+Concrete source finding: `VirtualMachine::start` reads whole launch log after child exit, whole serial log every 100ms and whole portrait launch log every 100ms, without input bounds. A 25-second polling deadline is not a per-read byte bound; diagnostic's 4000-character output limit acts only after the full read. Existing preview importer separately bounds serial reads to 2,000,000 bytes. Screen read/save/build already validate and recheck snapshots; no new screen-art limit justified.
+
+1. Baseline copied actual crate only: mechanically expose original `fs::read` expression as a private helper; synthetic >2,000,000-byte and static nonregular/symlink fixtures demonstrate assertions. No actual start/SourceDirectory/workflow/GUI/QEMU invoked.
+2. Private startup log reader: <=2,000,000 bytes accepted, <=2,000,001 consumed, static and descriptor regularity; missing file remains empty (startup polling), other errors fail bounded startup. Keep byte diagnostics/invalid-UTF8 handling and exact portrait frame + serial boot/prompt semantics. This rejects oversized logs, not tail-scans or truncates them.
+3. Integrate bounded reads at all three sites. Poll read failure breaks to the existing owned child kill/wait cleanup before returning an error; already-exited child diagnostics use the same bound. Source structural test covers integration/cleanup order, not process/QEMU runtime qualification.
+4. Tests actual helper on synthetic paths/readers: exact boundaries, short reads, injected errors, consumed-byte bound, missing/regular/static symlink/directory/FIFO, marker combinations/invalid UTF8, 4000-char diagnostics and neighboring byte preservation. Actual-crate regression repeats and compiled assertion mutants, offline library check. No dependency/toolchain installs.
+5. New docs/status/append-only logs/final manifest and separate-process readback; preserve 18 prior frozen stages/canonical/installed/production. U-36 stays IN_PROGRESS, all authority/storage/hardware gates and optional Mind-last unchanged.
+
+Scope: trusted quiescent files only; not hostile-FS races, FIFO substitution, hard-link ownership, concurrent mutation protection, log disk-growth quota, crash atomicity, stream supervisor, verified startup runtime/package/GUI/device acceptance or full backlog completion. No independent review: attempted child-session lookups failed, no child ran. Frozen scripts/evidence must not be edited or rerun.
