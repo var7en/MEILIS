@@ -49,7 +49,7 @@ Try a clean build, check keyboard accessibility or document a missing driver for
 
 ## Additional project archive
 
-A separate [MEILIS archive repository](https://github.com/var7en/MEILIS-private-archive) contains an encrypted development snapshot. Access may be restricted; the archive requires a separate recovery key. This public repository remains the primary source for open-source development.
+A separate [MEILIS archive repository](https://github.com/var7en/MEILIS-private-archive) is reserved for supplementary development snapshots. **No encrypted snapshot has been published there yet.** If snapshots are added, any encrypted content will require its corresponding recovery key. This repository remains the primary source for open-source development.
 
 
 ## Project founder and voluntary support
